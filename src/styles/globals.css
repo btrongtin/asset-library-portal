@@ -107,6 +107,8 @@
   }
   html {
     scrollbar-color: var(--color-rule-2) var(--color-paper);
+    /* Pages with and without a scrollbar keep the same width: the header does not shift. */
+    scrollbar-gutter: stable;
   }
   :focus-visible {
     outline: 2px solid var(--color-focus);
