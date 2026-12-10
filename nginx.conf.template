@@ -2,7 +2,7 @@ server {
   listen 80;
   root /usr/share/nginx/html;
 
-  # The mock backend has no CORS: the browser stays on this origin and NGINX forwards to it.
+  # The API returns image URLs as paths ("/img/..."): the browser stays on this origin and NGINX forwards to the backend.
   location /api/ {
     proxy_pass ${API_UPSTREAM};
     proxy_http_version 1.1;
