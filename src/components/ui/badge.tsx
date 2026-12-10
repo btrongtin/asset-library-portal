@@ -2,15 +2,16 @@ import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
 
-// Adapted to the Coral tokens: a static tag (not a control), colour only through tokens,
+// Adapted to the design tokens: a static tag (not a control), colour only through tokens,
 // no transition and no focus ring of its own.
 const badgeVariants = cva(
-  "inline-flex h-5 w-fit shrink-0 items-center rounded-input px-1.5 text-xs font-medium whitespace-nowrap tabular-nums",
+  "inline-flex h-6 w-fit shrink-0 items-center rounded-pill px-2.5 text-xs font-medium whitespace-nowrap tabular-nums",
   {
     variants: {
       tone: {
         neutral: "bg-cotton text-ink-2",
-        success: "bg-cotton text-success",
+        success: "bg-success-tint text-success",
+        pending: "bg-pending-tint text-pending",
         error: "bg-error/10 text-error",
       },
     },
