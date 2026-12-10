@@ -1,0 +1,73 @@
+/*
+ * Design tokens (Coral shape and type, re-tinted to linen and sage, light). Colour, type, shape and easing live in
+ * @theme so each one is also a Tailwind utility (bg-paper, text-ink, …).
+ * Hallmark's `accent` and `muted` collide with shadcn's names, so they are
+ * exposed here as `signal` and `ink-3`.
+ */
+@theme static {
+  --color-paper: oklch(94.8% 0.015 94);
+  --color-paper-2: oklch(92.2% 0.018 92);
+  --color-paper-3: oklch(88.6% 0.024 91);
+  --color-ink: oklch(23.8% 0.004 145);
+  --color-ink-2: oklch(31% 0.007 140);
+  --color-ink-3: oklch(45% 0.012 120);
+  --color-rule: oklch(86% 0.02 90);
+  --color-rule-2: oklch(78.5% 0.03 89);
+  --color-signal: oklch(69.4% 0.054 139);
+  --color-signal-strong: oklch(54.3% 0.058 138);
+  --color-focus: oklch(48% 0.07 140);
+  --color-error: oklch(50% 0.19 25);
+  --color-success: oklch(48% 0.1 150);
+  --color-cotton: oklch(97.7% 0.006 85);
+  --color-desk: oklch(94.3% 0.008 64);
+  /* The lit plate the frames sit on: light in both modes, like the photographs. */
+  --color-plate: oklch(98.8% 0.0045 80);
+  --color-board: oklch(54.3% 0.058 138);
+  --color-board-type: oklch(99% 0.004 90);
+  --color-settled: oklch(54.3% 0.058 138);
+
+  --font-body: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-figure: "Geist Mono Variable", ui-monospace, monospace;
+
+  /* App-screen type scale, ~1.2 ratio from a 16px body. */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.1875rem;
+  --text-xl: 1.4375rem;
+  --text-2xl: 1.75rem;
+  --text-3xl: 2.0625rem;
+  --tracking-display: -0.025em;
+
+  --radius-card: 8px;
+  --radius-input: 6px;
+  --radius-pill: 999px;
+
+  --shadow-card: 0 1px 2px oklch(20% 0.01 35 / 0.05);
+  --shadow-stock:
+    inset 0 1px 0 oklch(100% 0.005 80 / 0.9), inset 0 -1px 0 oklch(32% 0.03 50 / 0.07),
+    0 0 0 0.5px oklch(32% 0.03 50 / 0.22), 0 1px 0 oklch(32% 0.03 50 / 0.12),
+    6px 5px 10px -6px oklch(32% 0.03 50 / 0.3);
+  --shadow-stock-lift:
+    inset 0 1px 0 oklch(100% 0.005 80 / 0.9), inset 0 -1px 0 oklch(32% 0.03 50 / 0.07),
+    0 0 0 0.5px oklch(32% 0.03 50 / 0.22), 0 1px 0 oklch(32% 0.03 50 / 0.12),
+    12px 10px 18px -8px oklch(32% 0.03 50 / 0.3);
+  --shadow-press:
+    inset 1px 1.5px 2px oklch(32% 0.03 50 / 0.16), inset -1px -1px 0 oklch(100% 0.005 80 / 0.9),
+    0 0 0 0.5px oklch(32% 0.03 50 / 0.2);
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in: cubic-bezier(0.55, 0, 1, 0.45);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+:root {
+  --container: 80rem;
+  --gutter: clamp(1rem, 4vw, 2.5rem);
+  --dur-micro: 120ms;
+  --dur-short: 220ms;
+  --z-raised: 10;
+  --z-sticky: 200;
+  --z-modal: 400;
+  --z-toast: 500;
+}

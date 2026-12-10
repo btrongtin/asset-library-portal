@@ -39,3 +39,6 @@ coverage/
 
 # Vercel CLI link
 .vercel
+
+# Phiro image library (never commit)
+assets/
