@@ -1,8 +1,3 @@
-/* Hallmark · redesign: full (catalog route) · shape: app screen with a low hero · genre: editorial · theme: custom palette and faces by request (linen #f7f5f0, sage #68765a, Playfair Display + DM Sans) · modes: light · signature: the product renders themselves, a calm wall of them under a sunlit sideboard · v2.0.0 */
-/* critique: one serif headline and a sunlit photograph set the tone; below it the renders carry the page, and sage is spent only on the selected filter, the primary action and focus. */
-/* waive: 7b — #ffffff is the surface colour the owner chose; cards and inputs sit on it against the linen paper. */
-/* answered: 26b — disabled states live on the shared Button; the catalog's pills and select are never disabled. 28a — the hero photograph is the first image and carries fetchpriority=high; grid images stay lazy. */
-/* answered: 44b — the hero is kept low (headline, one sentence, search, filters) so the grid starts on the first screen; the brief asks for 10+ products on a PC. */
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
