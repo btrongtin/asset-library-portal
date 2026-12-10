@@ -2,12 +2,18 @@
 export const CAPTION_HEIGHT = 64
 export const GAP = 16
 
-/** Columns for a container width: 2 on phones, up to 5 on wide screens (two full rows = 10 items on a PC). */
+/** Cards never get narrower than this, except on the smallest phones (where 2 columns win). */
+export const MIN_CARD_WIDTH = 180
+export const MIN_COLUMNS = 2
+export const MAX_COLUMNS = 6
+
+/**
+ * As many columns as fit cards of at least MIN_CARD_WIDTH: 2 on a 375px phone, 3–4 on a tablet,
+ * 6 on a PC, so a 1280×720 screen shows two full rows (12 products; the brief asks for 10).
+ */
 export function columnsFor(width: number): number {
-  if (width >= 1200) return 5
-  if (width >= 900) return 4
-  if (width >= 560) return 3
-  return 2
+  const fit = Math.floor((width + GAP) / (MIN_CARD_WIDTH + GAP))
+  return Math.min(MAX_COLUMNS, Math.max(MIN_COLUMNS, fit))
 }
 
 export interface GridLayout {

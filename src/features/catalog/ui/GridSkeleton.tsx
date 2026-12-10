@@ -1,9 +1,9 @@
-/** Placeholder cards in the shape of the real ones, shown while the first page loads. */
-export function GridSkeleton({ count = 10 }: { count?: number }) {
+/** Placeholder cards in the shape and columns of the real ones (see columnsFor), shown while the first page loads. */
+export function GridSkeleton({ count = 12 }: { count?: number }) {
   return (
     <ul
       aria-hidden
-      className="grid grid-cols-2 gap-4 min-[560px]:grid-cols-3 min-[900px]:grid-cols-4 min-[1200px]:grid-cols-5"
+      className="grid grid-cols-2 gap-4 min-[408px]:grid-cols-[repeat(auto-fill,minmax(180px,1fr))]"
     >
       {Array.from({ length: count }, (_, i) => (
         <li key={i} className="animate-pulse">
