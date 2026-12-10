@@ -5,19 +5,19 @@ import { StateMessage } from '@/components/StateMessage'
 import { Button } from '@/components/ui/button'
 import { useAssets } from '@/features/catalog/api/use-assets'
 import {
-  ASSET_STATUSES,
   type CatalogFilters,
   describeResults,
   hasFilters,
   PROJECTS,
   readFilters,
-  STATUS_LABEL,
   writeFilters,
 } from '@/features/catalog/core/catalog-filters'
 import { AssetGrid } from '@/features/catalog/ui/AssetGrid'
 import { FilterSelect } from '@/features/catalog/ui/FilterSelect'
 import { GridSkeleton } from '@/features/catalog/ui/GridSkeleton'
 import { SearchBar } from '@/features/catalog/ui/SearchBar'
+import { StatusPills } from '@/features/catalog/ui/StatusPills'
+import heroImage from '@/features/catalog/ui/catalog-hero.jpg'
 import { errorMessage } from '@/shared/api/error-message'
 import { useDebouncedValue } from '@/shared/hooks/use-debounced-value'
 import { usePageTitle } from '@/shared/hooks/use-page-title'
@@ -25,7 +25,6 @@ import { usePageTitle } from '@/shared/hooks/use-page-title'
 const SEARCH_DEBOUNCE_MS = 250
 const numberFormat = new Intl.NumberFormat('en')
 const PROJECT_OPTIONS = PROJECTS.map((project) => ({ value: project, label: project }))
-const STATUS_OPTIONS = ASSET_STATUSES.map((status) => ({ value: status, label: STATUS_LABEL[status] }))
 
 export function CatalogPage() {
   usePageTitle('Catalog')
@@ -84,46 +83,55 @@ export function CatalogPage() {
 
   return (
     <section aria-labelledby="catalog-title" className="flex flex-col gap-6">
-      {/* Title and filters share one row on wide screens, so a 1280×720 screen still shows two full rows. */}
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-        <div>
-          <h1 id="catalog-title" className="text-2xl sm:text-3xl">
-            Catalog
-          </h1>
-          <p className="mt-1 text-sm text-muted-foreground" aria-live="polite">
-            {data && !isPlaceholderData ? describeResults(total, filters) : isError ? '' : 'Loading products…'}
-          </p>
+      {/* A low hero: the headline, the search and the filters stay above the first row of products. */}
+      <div className="relative -mx-(--gutter) -mt-6 overflow-hidden">
+        <div className="relative h-36 sm:h-44 md:absolute md:inset-y-0 md:right-0 md:h-auto md:w-[52%]">
+          <img
+            src={heroImage}
+            alt=""
+            width={860}
+            height={484}
+            fetchPriority="high"
+            className="size-full object-cover object-[60%_center]"
+          />
+          <div aria-hidden className="absolute inset-y-0 -left-1 right-0 hidden bg-linear-to-r from-paper from-2% via-paper/50 to-paper-clear to-70% md:block" />
+          <div aria-hidden className="absolute inset-0 bg-linear-to-t from-paper to-paper-clear to-40% md:to-25%" />
         </div>
-        <div role="search" aria-label="Catalog filters" className="flex flex-col gap-2 md:flex-row md:items-center">
-          <div className="md:min-w-0 md:flex-1 lg:w-72 lg:flex-none">
+        <div className="relative px-(--gutter) pt-2 pb-2 md:max-w-[58%] md:pt-10 md:pb-8 lg:max-w-184">
+          <h1 id="catalog-title" className="text-display leading-[1.08]">
+            Every piece we make, in one place.
+          </h1>
+          <p className="mt-3 text-base text-ink-2 sm:text-lg">
+            Search the catalog, turn any product 360° and queue a render.
+          </p>
+          <div role="search" aria-label="Catalog search" className="mt-6 max-w-xl">
             <SearchBar value={input} onChange={setInput} />
           </div>
-          <div className="grid grid-cols-2 gap-2 md:flex">
-            <div className="md:w-44 xl:w-48">
-              <FilterSelect
-                label="Project"
-                allLabel="All projects"
-                value={filters.project}
-                options={PROJECT_OPTIONS}
-                onChange={(project) => updateFilters({ project })}
-              />
-            </div>
-            <div className="md:w-36 xl:w-40">
-              <FilterSelect
-                label="Status"
-                allLabel="All statuses"
-                value={filters.status}
-                options={STATUS_OPTIONS}
-                onChange={(status) => updateFilters({ status })}
-              />
-            </div>
+        </div>
+      </div>
+
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-wrap items-center gap-2">
+          <StatusPills value={filters.status} onChange={(status) => updateFilters({ status })} />
+          <span aria-hidden className="mx-1 hidden h-6 w-px bg-rule-2 lg:block" />
+          <div className="w-full sm:w-48">
+            <FilterSelect
+              label="Project"
+              allLabel="All projects"
+              value={filters.project}
+              options={PROJECT_OPTIONS}
+              onChange={(project) => updateFilters({ project })}
+            />
           </div>
           {filtered && (
-            <Button variant="ghost" className="self-start md:self-auto" onClick={clearFilters}>
+            <Button variant="ghost" size="sm" onClick={clearFilters}>
               Clear filters
             </Button>
           )}
         </div>
+        <p className="text-sm text-muted-foreground" aria-live="polite">
+          {data && !isPlaceholderData ? describeResults(total, filters) : isError ? '' : 'Loading products…'}
+        </p>
       </div>
 
       {isPending ? (
@@ -198,7 +206,7 @@ function GridFooter({ loaded, total, isFetchingNextPage, hasNextPage, nextPageEr
       ) : !hasNextPage ? (
         <p>All {numberFormat.format(total)} products shown</p>
       ) : null}
-      <p className="font-mono text-xs tabular-nums">
+      <p className="text-xs tabular-nums">
         {numberFormat.format(loaded)} of {numberFormat.format(total)} loaded
       </p>
     </div>

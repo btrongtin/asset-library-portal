@@ -18,8 +18,8 @@ export function FilterSelect<T extends string>({ label, allLabel, value, options
         value={value}
         onChange={(event) => onChange(event.target.value as T | '')}
         className={cn(
-          'h-10 w-full appearance-none truncate rounded-input border bg-card pr-9 pl-3 text-sm shadow-card focus-visible:outline-2',
-          value ? 'border-signal-strong font-medium text-foreground' : 'border-input text-muted-foreground',
+          'h-9 w-full appearance-none truncate rounded-pill border bg-cotton pr-9 pl-4 text-sm transition-colors duration-[var(--dur-micro)] hover:border-ink-3 focus-visible:outline-2',
+          value ? 'border-signal-strong font-medium text-ink' : 'border-rule-2 text-ink-2',
         )}
       >
         <option value="">{allLabel}</option>

@@ -15,10 +15,10 @@ export function Layout() {
       >
         Skip to content
       </a>
-      <header className="sticky top-0 z-[var(--z-sticky)] border-b border-border bg-background/85 backdrop-blur">
+      <header className="sticky top-0 z-[var(--z-sticky)] border-b border-rule bg-paper/90 backdrop-blur">
         <div className="mx-auto flex h-14 max-w-[var(--container)] items-center justify-between gap-4 px-[var(--gutter)]">
           <NavLink to="/" className="flex items-baseline gap-2 rounded-sm">
-            <span className="text-lg font-semibold tracking-tight">Asset Library</span>
+            <span className="font-heading text-xl font-medium">Asset Library</span>
           </NavLink>
           <nav aria-label="Main">
             <ul className="flex items-center gap-1">
@@ -29,8 +29,9 @@ export function Layout() {
                     end={item.end}
                     className={({ isActive }) =>
                       cn(
-                        'rounded-md px-3 py-1.5 text-sm transition-colors duration-[var(--dur-micro)] hover:bg-muted',
-                        isActive ? 'bg-muted font-medium text-foreground' : 'text-muted-foreground',
+                        'relative inline-flex h-14 items-center px-3 text-sm transition-colors duration-[var(--dur-micro)] hover:text-ink',
+                        'after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:bg-signal after:opacity-0',
+                        isActive ? 'font-medium text-ink after:opacity-100' : 'text-ink-3',
                       )
                     }
                   >

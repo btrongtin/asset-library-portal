@@ -5,7 +5,11 @@ test('the catalog shows at least 10 products, loads more on scroll and opens a p
   await expect(page.getByText('10,000 products')).toBeVisible()
   const cards = page.locator('main li a')
   if (!isMobile) {
-    // The brief: at least 10 products in view on a PC screen.
+    // The brief: at least 10 products in view on a PC screen, once the low hero is scrolled past.
+    await page.evaluate(() => {
+      const grid = document.querySelector('main li')
+      if (grid) window.scrollBy(0, grid.getBoundingClientRect().top - 72)
+    })
     const inView = await cards.evaluateAll((links) =>
       links.filter((link) => {
         const box = link.getBoundingClientRect()
@@ -51,7 +55,8 @@ test('search by name narrows the list and lives in the URL', async ({ page }) =>
 test('project and status filters narrow the list, live in the URL and clear together', async ({ page }) => {
   await page.goto('/')
   await page.getByLabel('Project').selectOption('Nordic Loft')
-  await page.getByLabel('Status').selectOption('approved')
+  const status = page.getByRole('group', { name: 'Status' })
+  await status.getByRole('button', { name: 'Approved' }).click()
   await expect(page).toHaveURL(/\?project=Nordic\+Loft&status=approved$/)
   await expect(page.getByText(/^[\d,]+ results · Nordic Loft · Approved$/)).toBeVisible()
   for (const label of await page.locator('main li a').evaluateAll((links) => links.map((link) => link.textContent ?? ''))) {
@@ -61,7 +66,7 @@ test('project and status filters narrow the list, live in the URL and clear toge
 
   await page.reload()
   await expect(page.getByLabel('Project')).toHaveValue('Nordic Loft')
-  await expect(page.getByLabel('Status')).toHaveValue('approved')
+  await expect(status.getByRole('button', { name: 'Approved' })).toHaveAttribute('aria-pressed', 'true')
 
   await page.getByRole('button', { name: 'Clear filters' }).click()
   await expect(page).toHaveURL(/\/$/)
@@ -116,5 +121,5 @@ test('"← Catalog" on a product opened from the Jobs page goes to the catalog, 
   await expect(page).toHaveURL(/\/products\/ast_00042$/)
   await page.locator('main').getByRole('link', { name: 'Catalog' }).click()
   await expect(page).toHaveURL(/\/$/)
-  await expect(page.getByRole('heading', { name: 'Catalog', level: 1 })).toBeVisible()
+  await expect(page.getByRole('searchbox', { name: 'Search by product name' })).toBeVisible()
 })

@@ -1,32 +1,40 @@
 /*
- * Design tokens (Coral shape and type, re-tinted to linen and sage, light). Colour, type, shape and easing live in
- * @theme so each one is also a Tailwind utility (bg-paper, text-ink, …).
- * Hallmark's `accent` and `muted` collide with shadcn's names, so they are
- * exposed here as `signal` and `ink-3`.
+ * Design tokens: warm linen paper, white surfaces, a green-black ink and one sage accent.
+ * Colour, type, shape and easing live in @theme so each one is also a Tailwind utility
+ * (bg-paper, text-ink, …). The accent and muted roles are named `signal` and `ink-3` here,
+ * because shadcn already uses `accent` and `muted`.
  */
 @theme static {
-  --color-paper: oklch(94.8% 0.015 94);
-  --color-paper-2: oklch(92.2% 0.018 92);
-  --color-paper-3: oklch(88.6% 0.024 91);
-  --color-ink: oklch(23.8% 0.004 145);
-  --color-ink-2: oklch(31% 0.007 140);
-  --color-ink-3: oklch(45% 0.012 120);
-  --color-rule: oklch(86% 0.02 90);
-  --color-rule-2: oklch(78.5% 0.03 89);
-  --color-signal: oklch(69.4% 0.054 139);
-  --color-signal-strong: oklch(54.3% 0.058 138);
-  --color-focus: oklch(48% 0.07 140);
+  --color-paper: #f7f5f0;
+  --color-paper-2: #efebe3;
+  --color-paper-3: #e8e1d6;
+  --color-ink: #252720;
+  --color-ink-2: #3a3c34;
+  /* #77766f from the palette reads 4.2:1 on paper; this is the nearest shade that passes AA (5.0:1). */
+  --color-ink-3: #6b6a63;
+  --color-rule: #e5e0d8;
+  --color-rule-2: #d6cfc3;
+  --color-signal: #68765a;
+  /* The accent as text or outline on paper: #68765a is 4.45:1 there, this is 5.4:1. */
+  --color-signal-strong: #5b6850;
+  --color-focus: #5b6850;
   --color-error: oklch(50% 0.19 25);
-  --color-success: oklch(48% 0.1 150);
-  --color-cotton: oklch(97.7% 0.006 85);
-  --color-desk: oklch(94.3% 0.008 64);
-  /* The lit plate the frames sit on: light in both modes, like the photographs. */
-  --color-plate: oklch(98.8% 0.0045 80);
-  --color-board: oklch(54.3% 0.058 138);
-  --color-board-type: oklch(99% 0.004 90);
-  --color-settled: oklch(54.3% 0.058 138);
+  --color-success: #4f5f42;
+  --color-success-tint: #e6ebdf;
+  --color-pending: #7a5a1e;
+  --color-pending-tint: #f3e9d6;
+  --color-cotton: #ffffff;
+  --color-desk: #efebe3;
+  /* The lit plate the frames sit on, like the photographs. */
+  --color-plate: #fbfaf7;
+  --color-board: #68765a;
+  --color-board-type: #ffffff;
+  --color-settled: #68765a;
+  /* Fades the hero photograph into the paper. */
+  --color-paper-clear: #f7f5f000;
 
-  --font-body: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "DM Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Playfair Display Variable", ui-serif, Georgia, serif;
   --font-figure: "Geist Mono Variable", ui-monospace, monospace;
 
   /* App-screen type scale, ~1.2 ratio from a 16px body. */
@@ -37,7 +45,8 @@
   --text-xl: 1.4375rem;
   --text-2xl: 1.75rem;
   --text-3xl: 2.0625rem;
-  --tracking-display: -0.025em;
+  --text-display: clamp(2rem, 1.4rem + 2.2vw, 3rem);
+  --tracking-display: -0.01em;
 
   --radius-card: 8px;
   --radius-input: 6px;
