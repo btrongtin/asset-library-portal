@@ -16,7 +16,8 @@ export const AssetCard = memo(function AssetCard({ asset }: AssetCardProps) {
     <Link
       to={`/products/${asset.id}`}
       state={{ name: asset.name }}
-      className="group block rounded-md outline-offset-4"
+      // Focus scrolls the card clear of the sticky header and toolbar.
+      className="group block scroll-mt-52 scroll-mb-4 rounded-md outline-offset-4 xl:scroll-mt-40"
       aria-label={`${asset.name}, ${asset.project}`}
     >
       <div className="relative aspect-square overflow-hidden rounded-md bg-paper-3">

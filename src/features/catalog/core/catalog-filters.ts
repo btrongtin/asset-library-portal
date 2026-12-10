@@ -63,12 +63,13 @@ export function hasFilters({ q, project, status }: CatalogFilters): boolean {
 
 const numberFormat = new Intl.NumberFormat('en')
 
-/** The count line above the grid, e.g. "42 results for “poster” · Nordic Loft · Approved". */
-export function describeResults(total: number, filters: CatalogFilters): string {
-  const count = numberFormat.format(total)
-  if (!hasFilters(filters)) return `${count} products`
-  const parts = [`${count} ${total === 1 ? 'result' : 'results'}${filters.q ? ` for “${filters.q}”` : ''}`]
-  if (filters.project) parts.push(filters.project)
-  if (filters.status) parts.push(STATUS_LABEL[filters.status])
-  return parts.join(' · ')
+/**
+ * The count line above the grid: how many products are loaded out of how many match,
+ * e.g. "Showing 60 of 4,557 products" or "Showing 12 of 12 results for “poster”".
+ * Project and status are left out: the controls beside it already show them.
+ */
+export function describeResults(loaded: number, total: number, filters: CatalogFilters): string {
+  const noun = filters.q ? (total === 1 ? 'result' : 'results') : total === 1 ? 'product' : 'products'
+  const search = filters.q ? ` for “${filters.q}”` : ''
+  return `Showing ${numberFormat.format(loaded)} of ${numberFormat.format(total)} ${noun}${search}`
 }
