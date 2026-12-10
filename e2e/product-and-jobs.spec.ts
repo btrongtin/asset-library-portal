@@ -30,7 +30,7 @@ test('a started job is disabled until accepted, then followed and cancelled on t
   await expect(page.getByText(/Request received, ref job_/)).toBeVisible()
   await expect(page.getByRole('button', { name: 'Request render package' })).toBeEnabled()
 
-  await page.getByRole('link', { name: 'Track progress' }).click()
+  await page.getByRole('link', { name: 'See all render packages' }).click()
   await expect(page).toHaveURL(/\/jobs$/)
   const job = page.locator('main li').first()
   const bar = job.getByRole('progressbar')
@@ -60,4 +60,24 @@ test('a started job is disabled until accepted, then followed and cancelled on t
   const kept = page.locator('main li').first()
   await expect(kept.getByText('Cancelled')).toBeVisible()
   await expect(kept.getByRole('progressbar')).toHaveAttribute('aria-valuetext', /Cancelled/)
+})
+
+test('the product page follows its latest request live, can cancel it, and keeps it after a reload', async ({ page }) => {
+  await page.goto('/products/ast_00077')
+  await page.getByRole('button', { name: 'Request render package' }).click()
+
+  const panel = page.getByRole('region', { name: 'Render package' })
+  const bar = panel.getByRole('progressbar')
+  await expect(bar).toBeVisible()
+  await expect.poll(async () => Number(await bar.getAttribute('aria-valuenow')), { timeout: 10_000 }).toBeGreaterThan(0)
+
+  await panel.getByRole('button', { name: 'Cancel' }).click()
+  await expect(page.getByText('Cancel request received')).toBeVisible()
+  await expect(bar).toHaveAttribute('aria-valuetext', /Cancelled/)
+
+  await page.reload()
+  await expect(page.getByRole('region', { name: 'Render package' }).getByRole('progressbar')).toHaveAttribute(
+    'aria-valuetext',
+    /Cancelled/,
+  )
 })

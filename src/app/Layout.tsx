@@ -3,7 +3,7 @@ import { cn } from '@/lib/utils'
 
 const NAV = [
   { to: '/', label: 'Catalog', end: true },
-  { to: '/jobs', label: 'Renders', end: false },
+  { to: '/jobs', label: 'Jobs', end: false },
 ]
 
 export function Layout() {
@@ -29,9 +29,9 @@ export function Layout() {
                     end={item.end}
                     className={({ isActive }) =>
                       cn(
-                        'relative inline-flex h-14 items-center px-3 text-sm transition-colors duration-[var(--dur-micro)] hover:text-ink',
-                        'after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:bg-signal after:opacity-0',
-                        isActive ? 'font-medium text-ink after:opacity-100' : 'text-ink-3',
+                        'relative inline-flex h-14 items-center px-3 text-base font-medium transition-colors duration-[var(--dur-micro)] hover:text-ink',
+                        'after:absolute after:inset-x-3 after:bottom-0 after:h-[3px] after:rounded-pill after:bg-signal-strong after:opacity-0 after:transition-opacity hover:after:opacity-40',
+                        isActive ? 'text-ink after:opacity-100 hover:after:opacity-100' : 'text-ink-2',
                       )
                     }
                   >
