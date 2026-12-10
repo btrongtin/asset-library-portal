@@ -18,7 +18,8 @@ function nameFromState(state: unknown): string | null {
 export function ProductPage() {
   const { productId = '' } = useParams()
   const location = useLocation()
-  const name = nameFromState(location.state) ?? productId
+  const catalogName = nameFromState(location.state)
+  const name = catalogName ?? productId
   usePageTitle(name)
   const { data, error, isPending, isError, refetch } = useProductFrames(productId)
 
@@ -27,8 +28,9 @@ export function ProductPage() {
       <Link
         to="/"
         onClick={(event) => {
-          // Came from the catalog: go back, so its scroll position and search are kept.
-          if (location.key !== 'default') {
+          // Opened from the catalog (only the catalog passes the name): go back, so its scroll
+          // position and filters are kept. From anywhere else (Jobs, a shared link), go to the catalog.
+          if (catalogName !== null) {
             event.preventDefault()
             history.back()
           }

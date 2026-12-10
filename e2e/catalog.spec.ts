@@ -93,3 +93,28 @@ test('back from a product returns to the catalog without fetching it again', asy
   // Known issue: on iPhone WebKit the restored position lands short of where the user was.
   if (!isMobile) await expect(page.locator(`main li a[aria-label="${name}"]`)).toBeInViewport()
 })
+
+test('the header Catalog link clears an active search', async ({ page }) => {
+  await page.goto('/?q=poster+42')
+  await expect(page.getByText(/results for “poster 42”/)).toBeVisible()
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Catalog' }).click()
+  await expect(page.getByText('10,000 products')).toBeVisible()
+  await expect(page.getByRole('searchbox')).toHaveValue('')
+  // The search box used to write its old value back to the URL once its debounce ran.
+  await page.waitForTimeout(600)
+  await expect(page).toHaveURL(/\/$/)
+})
+
+test('"← Catalog" on a product opened from the Jobs page goes to the catalog, not back to Jobs', async ({ page }) => {
+  const job = { job_id: 'job_e2e', status: 'done', progress: 100, created_at: '2026-12-10T08:00:00Z', error: null }
+  await page.addInitScript((record) => {
+    localStorage.setItem('jobs:history', JSON.stringify([record]))
+  }, { id: job.job_id, label: 'Render test', productId: 'ast_00042', startedAt: job.created_at, final: job })
+
+  await page.goto('/jobs')
+  await page.getByRole('link', { name: 'ast_00042' }).click()
+  await expect(page).toHaveURL(/\/products\/ast_00042$/)
+  await page.locator('main').getByRole('link', { name: 'Catalog' }).click()
+  await expect(page).toHaveURL(/\/$/)
+  await expect(page.getByRole('heading', { name: 'Catalog', level: 1 })).toBeVisible()
+})
