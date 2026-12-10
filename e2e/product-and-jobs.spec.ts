@@ -42,7 +42,13 @@ test('a started job is disabled until accepted, then followed and cancelled on t
   await expect(page.getByText('Cancel request accepted')).toBeVisible()
   await expect(job.getByText('Cancelled')).toBeVisible()
 
-  // Finished jobs stay listed, also after a reload.
+  // Finished jobs stay listed, also after a reload, and after the backend has forgotten them
+  // (it drops finished jobs after some minutes): the last status is kept in the browser.
+  await page.route('**/api/jobs/job_*', (route) =>
+    route.fulfill({ status: 404, json: { error: { code: 'job_not_found', message: 'Job not found.' } } }),
+  )
   await page.reload()
-  await expect(page.locator('main li').first().getByText('Cancelled')).toBeVisible()
+  const kept = page.locator('main li').first()
+  await expect(kept.getByText('Cancelled')).toBeVisible()
+  await expect(kept.getByRole('progressbar')).toHaveAttribute('aria-valuetext', /Cancelled/)
 })
