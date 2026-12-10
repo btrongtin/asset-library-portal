@@ -37,14 +37,24 @@ describe('hasFilters', () => {
 })
 
 describe('describeResults', () => {
-  it('says "products" when nothing is filtered', () => {
-    expect(describeResults(10000, { q: '', project: '', status: '' })).toBe('10,000 products')
+  it('counts loaded products out of the total', () => {
+    expect(describeResults(60, 10000, { q: '', project: '', status: '' })).toBe('Showing 60 of 10,000 products')
   })
 
-  it('names every active filter', () => {
-    expect(describeResults(1, { q: 'poster', project: 'Nordic Loft', status: 'review' })).toBe(
-      '1 result for “poster” · Nordic Loft · In review',
+  it('keeps the same wording when only project or status is set', () => {
+    expect(describeResults(60, 4557, { q: '', project: 'Nordic Loft', status: 'approved' })).toBe(
+      'Showing 60 of 4,557 products',
     )
-    expect(describeResults(42, { q: '', project: '', status: 'approved' })).toBe('42 results · Approved')
+  })
+
+  it('says "results" and quotes the search', () => {
+    expect(describeResults(12, 12, { q: 'poster', project: '', status: 'review' })).toBe(
+      'Showing 12 of 12 results for “poster”',
+    )
+  })
+
+  it('uses the singular for one match', () => {
+    expect(describeResults(1, 1, { q: 'poster 42', project: '', status: '' })).toBe('Showing 1 of 1 result for “poster 42”')
+    expect(describeResults(1, 1, { q: '', project: 'Nordic Loft', status: '' })).toBe('Showing 1 of 1 product')
   })
 })

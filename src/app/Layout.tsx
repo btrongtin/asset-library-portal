@@ -15,8 +15,8 @@ export function Layout() {
       >
         Skip to content
       </a>
-      <header className="sticky top-0 z-[var(--z-sticky)] border-b border-rule bg-paper/90 backdrop-blur">
-        <div className="mx-auto flex h-14 max-w-[var(--container)] items-center justify-between gap-4 px-[var(--gutter)]">
+      <header className="sticky top-0 z-[var(--z-sticky)] border-b border-rule bg-paper">
+        <div className="mx-auto flex h-14 max-w-(--container) items-center gap-6 px-(--gutter) sm:gap-10">
           <NavLink to="/" className="flex items-baseline gap-2 rounded-sm">
             <span className="font-heading text-xl font-medium">Asset Library</span>
           </NavLink>
