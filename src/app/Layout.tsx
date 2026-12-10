@@ -1,4 +1,4 @@
-import { NavLink, Outlet } from 'react-router'
+import { NavLink, Outlet, ScrollRestoration } from 'react-router'
 import { cn } from '@/lib/utils'
 
 const NAV = [
@@ -45,6 +45,8 @@ export function Layout() {
       <main id="main" className="mx-auto w-full max-w-[var(--container)] flex-1 px-[var(--gutter)] py-6">
         <Outlet />
       </main>
+      {/* Back from a product returns to the same place in the catalog. */}
+      <ScrollRestoration />
     </div>
   )
 }

@@ -5,13 +5,21 @@ import { isAbortError } from '@/shared/lib/async'
 export class ApiError extends Error {
   readonly status: number
   readonly body: ApiErrorBody | null
+  /** Seconds to wait before retrying, from `Retry-After` (sent with 429). */
+  readonly retryAfter: number | null
 
-  constructor(status: number, body: ApiErrorBody | null) {
+  constructor(status: number, body: ApiErrorBody | null, retryAfter: number | null = null) {
     super(body?.message ?? `Request failed with status ${status}`)
     this.name = 'ApiError'
     this.status = status
     this.body = body
+    this.retryAfter = retryAfter
   }
+}
+
+function readRetryAfter(response: Response): number | null {
+  const seconds = Number(response.headers.get('Retry-After'))
+  return Number.isFinite(seconds) && seconds > 0 ? seconds : null
 }
 
 /** The request never got an answer: offline, DNS, connection dropped (fetch's TypeError is the cause). */
@@ -52,7 +60,7 @@ export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> 
   } catch (error) {
     throw toClientError(error)
   }
-  if (!response.ok) throw new ApiError(response.status, await readErrorBody(response))
+  if (!response.ok) throw new ApiError(response.status, await readErrorBody(response), readRetryAfter(response))
   if (response.status === 204) return undefined as T
   try {
     return (await response.json()) as T
