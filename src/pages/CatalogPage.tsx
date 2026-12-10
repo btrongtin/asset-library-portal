@@ -4,7 +4,18 @@ import { useSearchParams } from 'react-router'
 import { StateMessage } from '@/components/StateMessage'
 import { Button } from '@/components/ui/button'
 import { useAssets } from '@/features/catalog/api/use-assets'
+import {
+  ASSET_STATUSES,
+  type CatalogFilters,
+  describeResults,
+  hasFilters,
+  PROJECTS,
+  readFilters,
+  STATUS_LABEL,
+  writeFilters,
+} from '@/features/catalog/core/catalog-filters'
 import { AssetGrid } from '@/features/catalog/ui/AssetGrid'
+import { FilterSelect } from '@/features/catalog/ui/FilterSelect'
 import { GridSkeleton } from '@/features/catalog/ui/GridSkeleton'
 import { SearchBar } from '@/features/catalog/ui/SearchBar'
 import { errorMessage } from '@/shared/api/error-message'
@@ -13,19 +24,27 @@ import { usePageTitle } from '@/shared/hooks/use-page-title'
 
 const SEARCH_DEBOUNCE_MS = 250
 const numberFormat = new Intl.NumberFormat('en')
+const PROJECT_OPTIONS = PROJECTS.map((project) => ({ value: project, label: project }))
+const STATUS_OPTIONS = ASSET_STATUSES.map((status) => ({ value: status, label: STATUS_LABEL[status] }))
 
 export function CatalogPage() {
   usePageTitle('Catalog')
+  // The filters live in the URL, so a reload or a shared link keeps them.
   const [searchParams, setSearchParams] = useSearchParams()
-  const q = searchParams.get('q') ?? ''
-  const [input, setInput] = useState(q)
+  const filters = readFilters(searchParams)
+  const [input, setInput] = useState(filters.q)
   const debounced = useDebouncedValue(input.trim(), SEARCH_DEBOUNCE_MS)
 
-  // The search lives in the URL, so a reload or a shared link keeps it.
+  const updateFilters = useCallback(
+    (patch: Partial<CatalogFilters>) =>
+      setSearchParams((current) => writeFilters({ ...readFilters(current), ...patch }), { replace: true }),
+    [setSearchParams],
+  )
+
+  // Project and status apply at once; the search waits until typing pauses.
   useEffect(() => {
-    if (debounced === q) return
-    setSearchParams(debounced ? { q: debounced } : {}, { replace: true })
-  }, [debounced, q, setSearchParams])
+    if (debounced !== filters.q) updateFilters({ q: debounced })
+  }, [debounced, filters.q, updateFilters])
 
   const {
     data,
@@ -38,7 +57,7 @@ export function CatalogPage() {
     isFetchingNextPage,
     fetchNextPage,
     refetch,
-  } = useAssets(q)
+  } = useAssets(filters)
   const assets = data?.pages.flatMap((page) => page.items) ?? []
   const total = data?.pages[0]?.total ?? 0
 
@@ -46,26 +65,56 @@ export function CatalogPage() {
     void fetchNextPage()
   }, [fetchNextPage])
 
-  const clearSearch = () => setInput('')
+  // The search box clears now; the URL's `q` follows after the debounce.
+  const clearFilters = () => {
+    setInput('')
+    updateFilters({ project: '', status: '' })
+  }
+  const filtered = hasFilters({ ...filters, q: input.trim() })
+  const onlySearch = filters.q && !filters.project && !filters.status
 
   return (
     <section aria-labelledby="catalog-title" className="flex flex-col gap-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      {/* Title and filters share one row on wide screens, so a 1280×720 screen still shows two full rows. */}
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <h1 id="catalog-title" className="text-2xl sm:text-3xl">
             Catalog
           </h1>
           <p className="mt-1 text-sm text-muted-foreground" aria-live="polite">
-            {data && !isPlaceholderData
-              ? q
-                ? `${numberFormat.format(total)} results for “${q}”`
-                : `${numberFormat.format(total)} products`
-              : isError
-                ? ''
-                : 'Loading products…'}
+            {data && !isPlaceholderData ? describeResults(total, filters) : isError ? '' : 'Loading products…'}
           </p>
         </div>
-        <SearchBar value={input} onChange={setInput} />
+        <div role="search" aria-label="Catalog filters" className="flex flex-col gap-2 md:flex-row md:items-center">
+          <div className="md:min-w-0 md:flex-1 lg:w-72 lg:flex-none">
+            <SearchBar value={input} onChange={setInput} />
+          </div>
+          <div className="grid grid-cols-2 gap-2 md:flex">
+            <div className="md:w-44 xl:w-48">
+              <FilterSelect
+                label="Project"
+                allLabel="All projects"
+                value={filters.project}
+                options={PROJECT_OPTIONS}
+                onChange={(project) => updateFilters({ project })}
+              />
+            </div>
+            <div className="md:w-36 xl:w-40">
+              <FilterSelect
+                label="Status"
+                allLabel="All statuses"
+                value={filters.status}
+                options={STATUS_OPTIONS}
+                onChange={(status) => updateFilters({ status })}
+              />
+            </div>
+          </div>
+          {filtered && (
+            <Button variant="ghost" className="self-start md:self-auto" onClick={clearFilters}>
+              Clear filters
+            </Button>
+          )}
+        </div>
       </div>
 
       {isPending ? (
@@ -79,8 +128,17 @@ export function CatalogPage() {
           {errorMessage(error)}
         </StateMessage>
       ) : assets.length === 0 ? (
-        <StateMessage title={`No products match “${q}”`} action={<Button variant="outline" onClick={clearSearch}>Clear search</Button>}>
-          Try a shorter word, or part of a name such as “Stella”.
+        <StateMessage
+          title={onlySearch ? `No products match “${filters.q}”` : 'No products match these filters'}
+          action={
+            <Button variant="outline" onClick={clearFilters}>
+              Clear filters
+            </Button>
+          }
+        >
+          {onlySearch
+            ? 'Try a shorter word, or part of a name such as “Stella”.'
+            : 'Try another project or status, or clear the filters to see every product.'}
         </StateMessage>
       ) : (
         <div className={isPlaceholderData ? 'opacity-60 transition-opacity' : 'transition-opacity'}>

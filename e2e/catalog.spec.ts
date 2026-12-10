@@ -44,6 +44,26 @@ test('search by name narrows the list and lives in the URL', async ({ page }) =>
 
   await page.getByRole('searchbox').fill('no such product zzz')
   await expect(page.getByText('No products match “no such product zzz”')).toBeVisible()
-  await page.getByRole('button', { name: 'Clear search' }).first().click()
+  await page.getByRole('button', { name: 'Clear filters' }).first().click()
+  await expect(page.getByText('10,000 products')).toBeVisible()
+})
+
+test('project and status filters narrow the list, live in the URL and clear together', async ({ page }) => {
+  await page.goto('/')
+  await page.getByLabel('Project').selectOption('Nordic Loft')
+  await page.getByLabel('Status').selectOption('approved')
+  await expect(page).toHaveURL(/\?project=Nordic\+Loft&status=approved$/)
+  await expect(page.getByText(/^[\d,]+ results · Nordic Loft · Approved$/)).toBeVisible()
+  for (const label of await page.locator('main li a').evaluateAll((links) => links.map((link) => link.textContent ?? ''))) {
+    expect(label).toContain('Nordic Loft')
+    expect(label).toContain('Approved')
+  }
+
+  await page.reload()
+  await expect(page.getByLabel('Project')).toHaveValue('Nordic Loft')
+  await expect(page.getByLabel('Status')).toHaveValue('approved')
+
+  await page.getByRole('button', { name: 'Clear filters' }).click()
+  await expect(page).toHaveURL(/\/$/)
   await expect(page.getByText('10,000 products')).toBeVisible()
 })
