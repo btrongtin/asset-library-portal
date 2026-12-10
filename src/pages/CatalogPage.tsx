@@ -60,7 +60,9 @@ export function CatalogPage() {
               ? q
                 ? `${numberFormat.format(total)} results for “${q}”`
                 : `${numberFormat.format(total)} products`
-              : 'Loading products…'}
+              : isError
+                ? ''
+                : 'Loading products…'}
           </p>
         </div>
         <SearchBar value={input} onChange={setInput} />
