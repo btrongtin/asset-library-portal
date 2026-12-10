@@ -36,7 +36,7 @@ const ICON = {
 const timeFormat = new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle: 'short' })
 
 export function JobCard({ record }: { record: JobRecord }) {
-  const { data: job, error, isPending, isError, refetch } = useJob(record.id)
+  const { data: job, error, isPending, isError, refetch } = useJob(record.id, record.final)
   const cancel = useCancelJob(record.id)
 
   const onCancel = () =>
@@ -82,7 +82,7 @@ export function JobCard({ record }: { record: JobRecord }) {
         <div role="alert" className="flex flex-wrap items-center justify-between gap-2 text-sm">
           <p className="text-muted-foreground">
             {error instanceof ApiError && error.status === 404
-              ? 'The server no longer knows this job (it was probably restarted).'
+              ? 'The server no longer has this job. It forgets jobs a few minutes after they end, or when it restarts, and this one ended before this page could save its result.'
               : errorMessage(error)}
           </p>
           {!(error instanceof ApiError && error.status === 404) && (
