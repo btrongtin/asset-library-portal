@@ -13,5 +13,8 @@ export function useAssets({ q, project, status }: CatalogFilters) {
     initialPageParam: null as string | null,
     getNextPageParam: (lastPage) => lastPage.next_cursor,
     placeholderData: keepPreviousData,
+    // Back from a product shows the pages already loaded instead of fetching them all again
+    // (one request per page, against a limit of 120 a minute).
+    staleTime: 5 * 60_000,
   })
 }
