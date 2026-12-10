@@ -1,5 +1,5 @@
 import { Loader2 } from 'lucide-react'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useEffectEvent, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { StateMessage } from '@/components/StateMessage'
 import { Button } from '@/components/ui/button'
@@ -41,10 +41,19 @@ export function CatalogPage() {
     [setSearchParams],
   )
 
-  // Project and status apply at once; the search waits until typing pauses.
-  useEffect(() => {
-    if (debounced !== filters.q) updateFilters({ q: debounced })
-  }, [debounced, filters.q, updateFilters])
+  // Project and status apply at once; the search waits until typing pauses. Only a settled search
+  // writes the URL, so a URL changed from outside (the header's Catalog link) is not overwritten.
+  const onSearchSettled = useEffectEvent((q: string) => {
+    if (q !== filters.q) updateFilters({ q })
+  })
+  useEffect(() => onSearchSettled(debounced), [debounced])
+
+  // The URL's search changed from outside: show it in the search box.
+  const [urlQ, setUrlQ] = useState(filters.q)
+  if (filters.q !== urlQ) {
+    setUrlQ(filters.q)
+    if (filters.q !== debounced) setInput(filters.q)
+  }
 
   const {
     data,
