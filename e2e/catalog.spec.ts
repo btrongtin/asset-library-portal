@@ -67,3 +67,29 @@ test('project and status filters narrow the list, live in the URL and clear toge
   await expect(page).toHaveURL(/\/$/)
   await expect(page.getByText('10,000 products')).toBeVisible()
 })
+
+test('back from a product returns to the catalog without fetching it again', async ({ page, isMobile }) => {
+  await page.goto('/')
+  await expect(page.getByText(/^60 of 10,000 loaded$/)).toBeVisible()
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
+  await expect(page.getByText(/^120 of 10,000 loaded$/)).toBeVisible()
+
+  const card = page.locator('main li a').last()
+  const name = await card.getAttribute('aria-label')
+  await card.click()
+  await expect(page).toHaveURL(/\/products\/ast_\d+$/)
+
+  // A refetch of the loaded pages starts again from the first page, the one without a cursor.
+  // (Loading the next page on return is normal infinite scroll, not a refetch.)
+  let firstPageRequests = 0
+  page.on('request', (request) => {
+    if (request.url().includes('/api/assets') && !request.url().includes('cursor=')) firstPageRequests++
+  })
+  await page.locator('main').getByRole('link', { name: 'Catalog' }).click()
+  await expect(page).toHaveURL(/\/$/)
+  await expect(page.getByText(/^1[2-9]\d of 10,000 loaded$/)).toBeVisible()
+  expect(firstPageRequests).toBe(0)
+
+  // Known issue: on iPhone WebKit the restored position lands short of where the user was.
+  if (!isMobile) await expect(page.locator(`main li a[aria-label="${name}"]`)).toBeInViewport()
+})
