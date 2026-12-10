@@ -1,7 +1,16 @@
 import { describe, expect, test } from 'vitest'
 import { createMemoryStorage } from '@/shared/lib/storage'
 import type { Job } from '@/domain/job'
-import { addRecord, createJobHistory, HISTORY_KEY, MAX_RECORDS, parseHistory, saveFinal, type JobRecord } from './job-history'
+import {
+  addRecord,
+  createJobHistory,
+  HISTORY_KEY,
+  latestForProduct,
+  MAX_RECORDS,
+  parseHistory,
+  saveFinal,
+  type JobRecord,
+} from './job-history'
 
 const record = (id: string): JobRecord => ({ id, label: `Job ${id}`, productId: 'ast_00001', startedAt: '2026-12-10T08:00:00Z' })
 
@@ -67,5 +76,15 @@ describe('saveFinal', () => {
     expect(createJobHistory(storage).get()[0].final).toEqual(job('done', 100))
 
     expect(parseHistory([{ ...record('a'), final: { status: 'exploded' } }])).toEqual([record('a')])
+  })
+})
+
+describe('latestForProduct', () => {
+  test('returns the newest request for the product, or null', () => {
+    const other = { ...record('c'), productId: 'ast_00002' }
+    const records = [other, record('b'), record('a')]
+    expect(latestForProduct(records, 'ast_00001')?.id).toBe('b')
+    expect(latestForProduct(records, 'ast_00002')?.id).toBe('c')
+    expect(latestForProduct(records, 'ast_09999')).toBeNull()
   })
 })

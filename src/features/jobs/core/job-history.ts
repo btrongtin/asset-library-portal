@@ -56,6 +56,11 @@ export function removeRecords(records: JobRecord[], ids: ReadonlySet<string>): J
   return records.filter((r) => !ids.has(r.id))
 }
 
+/** The newest request for a product (records are newest first), or `null` if it has none. */
+export function latestForProduct(records: readonly JobRecord[], productId: string): JobRecord | null {
+  return records.find((r) => r.productId === productId) ?? null
+}
+
 /** Stores a finished job's snapshot on its record. Returns `records` itself when nothing changes. */
 export function saveFinal(records: JobRecord[], job: Job): JobRecord[] {
   if (!isFinished(job.status)) return records

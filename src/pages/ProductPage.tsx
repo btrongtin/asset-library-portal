@@ -45,9 +45,10 @@ export function ProductPage() {
           No product has the id <span className="font-mono">{productId}</span>.
         </StateMessage>
       ) : (
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
+        <div className="grid gap-8 lg:grid-cols-[minmax(0,calc(100dvh-10rem))_24rem] lg:items-start lg:justify-center lg:gap-12">
+          {/* The viewer and the panel sit together, centred; the viewer column is as wide as the screen is tall. */}
           {/* Square, and never taller than the screen below the header, so the whole product is in view. */}
-          <div className="stage relative aspect-square w-[min(100%,calc(100dvh-10rem))] justify-self-center overflow-hidden rounded-lg border border-border">
+          <div className="stage relative aspect-square w-[min(100%,calc(100dvh-10rem))] justify-self-center overflow-hidden rounded-md border border-rule">
             {isPending ? (
               <div className="absolute inset-0 animate-pulse bg-paper-2" aria-label="Loading the 360° view" role="status" />
             ) : isError ? (
@@ -61,16 +62,20 @@ export function ProductPage() {
 
           <div className="flex flex-col gap-5">
             <header>
-              <p className="font-mono text-xs text-muted-foreground">{productId}</p>
-              <h1 className="mt-1 text-2xl sm:text-3xl">{name}</h1>
-              <p className="mt-3 flex items-start gap-2 text-sm text-muted-foreground">
+              <h1 className="text-3xl leading-tight sm:text-4xl">{name}</h1>
+              {catalogName !== null && (
+                <p className="mt-2 text-sm text-muted-foreground">
+                  Product ID <span className="font-mono text-ink-2">{productId}</span>
+                </p>
+              )}
+              <p className="mt-5 flex items-start gap-2 text-sm text-muted-foreground">
                 <Move3d aria-hidden className="mt-0.5 size-4 shrink-0" />
                 <span>
                   Drag to turn the product, pinch or scroll to zoom. With the keyboard: focus the image, then use the
                   arrow keys and + / −.
                 </span>
               </p>
-              {data && <p className="mt-2 font-mono text-xs text-muted-foreground">{data.frames.length} angles · 10° apart</p>}
+              {data && <p className="mt-2 text-xs text-muted-foreground tabular-nums">{data.frames.length} angles, 10° apart</p>}
             </header>
             <StartJobPanel productId={productId} productName={name} />
           </div>
