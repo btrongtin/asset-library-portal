@@ -82,7 +82,6 @@ E2E runs every main flow on desktop Chrome and on an iPhone-sized WebKit. CI (Gi
 - Status names follow the brief: Queued, In progress (`running`), Completed (`done`), Cancelled. The API also has `failed`, so the UI shows it too.
 - User-facing wording is "render package" for a job; the header link stays "Jobs".
 - There is no endpoint that lists projects: the 10 project names are copied from the mock backend's data. Unknown values in the URL are ignored.
-- Secondary text colour darkened (#77766F → #6B6A63) to pass WCAG AA contrast.
 
 ## Known issues, and what I would do next
 
@@ -93,10 +92,6 @@ E2E runs every main flow on desktop Chrome and on an iPhone-sized WebKit. CI (Gi
 - The jobs list lives in this browser only.
 - On a 375px phone the sticky search/filter bar takes about 170px of the screen.
 - Not covered by tests: rate-limit (429) path, next-page error and "Load more", cancel conflict (409), failed job, unknown product, frame load failure, touch pinch, blocked localStorage. One e2e run showed a flaky failure that re-runs did not reproduce.
-
-## Git history
-
-The first six slices were committed straight to `main`, then split into one branch and pull request each (#1–#6) so each could be reviewed. Their commit times are when the code was written; merge times are when I reviewed them. Later work went through one PR each (#7–#16).
 
 ## AI use and reused code
 
