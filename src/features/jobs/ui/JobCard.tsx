@@ -11,16 +11,17 @@ import { useJob } from '../api/use-job'
 import type { JobRecord } from '../core/job-history'
 import { STATUS_VIEW, type Tone } from '../core/job-view'
 
+// The same tints as the catalog's status badges: amber while moving, green when done.
 const TONE_CLASS: Record<Tone, string> = {
   neutral: 'bg-paper-2 text-ink-2',
-  active: 'bg-signal/20 text-signal-strong',
-  success: 'bg-success/10 text-success',
+  active: 'bg-pending-tint text-pending',
+  success: 'bg-success-tint text-success',
   error: 'bg-error/10 text-error',
 }
 
 const BAR_CLASS: Record<Tone, string> = {
   neutral: 'bg-ink-3',
-  active: 'bg-signal-strong',
+  active: 'bg-signal',
   success: 'bg-success',
   error: 'bg-error',
 }
@@ -35,14 +36,21 @@ const ICON = {
 
 const timeFormat = new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle: 'short' })
 
-export function JobCard({ record }: { record: JobRecord }) {
+interface JobCardProps {
+  record: JobRecord
+  /** Outside the page's filter: hidden, but still following its job. */
+  hidden?: boolean
+}
+
+export function JobCard({ record, hidden = false }: JobCardProps) {
   const { data: job, error, isPending, isError, refetch } = useJob(record.id, record.final)
   const cancel = useCancelJob(record.id)
 
   const onCancel = () =>
     cancel.mutate(undefined, {
-      onSuccess: () => toast.success('Cancel request accepted', { description: `${record.id} is cancelled.` }),
-      onError: (cancelError) => toast.error('The job could not be cancelled', { description: errorMessage(cancelError) }),
+      onSuccess: () =>
+        toast.success('Cancel request received', { description: `The render package for ${record.label} is cancelled.` }),
+      onError: (cancelError) => toast.error('The request could not be cancelled', { description: errorMessage(cancelError) }),
     })
 
   const view = job ? STATUS_VIEW[job.status] : null
@@ -50,20 +58,23 @@ export function JobCard({ record }: { record: JobRecord }) {
   const progress = job?.progress ?? 0
 
   return (
-    <li className="flex flex-col gap-3 rounded-lg border border-border bg-card p-4 shadow-card">
+    <li hidden={hidden} className="flex flex-col gap-4 rounded-md border border-rule bg-cotton p-5">
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
         <div className="min-w-0">
-          <p className="truncate font-medium">{record.label}</p>
-          <p className="mt-0.5 text-xs text-muted-foreground">
-            <span className="font-mono">{record.id}</span> · started {timeFormat.format(new Date(record.startedAt))}
+          <p className="truncate text-base font-medium">{record.label}</p>
+          <p className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
+            <span>Requested {timeFormat.format(new Date(record.startedAt))}</span>
             {record.productId && (
-              <>
-                {' · '}
-                <Link to={`/products/${record.productId}`} className="underline underline-offset-2 hover:text-foreground">
-                  {record.productId}
-                </Link>
-              </>
+              <Link
+                to={`/products/${record.productId}`}
+                className="rounded-sm underline underline-offset-2 hover:text-foreground"
+              >
+                {record.productId}
+              </Link>
             )}
+            <span>
+              Ref <span className="font-mono">{record.id}</span>
+            </span>
           </p>
         </div>
         {view && (
@@ -77,12 +88,12 @@ export function JobCard({ record }: { record: JobRecord }) {
       </div>
 
       {isPending ? (
-        <div className="h-2 animate-pulse rounded-pill bg-paper-2" aria-label="Loading job status" role="status" />
+        <div className="h-2 animate-pulse rounded-pill bg-paper-2" aria-label="Loading the request's status" role="status" />
       ) : isError ? (
         <div role="alert" className="flex flex-wrap items-center justify-between gap-2 text-sm">
           <p className="text-muted-foreground">
             {error instanceof ApiError && error.status === 404
-              ? 'The server no longer has this job. It forgets jobs a few minutes after they end, or when it restarts, and this one ended before this page could save its result.'
+              ? 'This request expired on the server before its result was saved here. The server forgets requests a few minutes after they end, or when it restarts.'
               : errorMessage(error)}
           </p>
           {!(error instanceof ApiError && error.status === 404) && (

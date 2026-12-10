@@ -23,14 +23,14 @@ test('a started job is disabled until accepted, then followed and cancelled on t
   })
 
   await page.goto('/products/ast_00042')
-  await page.getByRole('button', { name: 'Start render job' }).click()
-  const sending = page.getByRole('button', { name: 'Sending…' })
+  await page.getByRole('button', { name: 'Request render package' }).click()
+  const sending = page.getByRole('button', { name: 'Sending request…' })
   await expect(sending).toBeDisabled()
   release()
-  await expect(page.getByText(/Accepted as job_/)).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Start render job' })).toBeEnabled()
+  await expect(page.getByText(/Request received, ref job_/)).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Request render package' })).toBeEnabled()
 
-  await page.getByRole('link', { name: 'View job status' }).click()
+  await page.getByRole('link', { name: 'Track progress' }).click()
   await expect(page).toHaveURL(/\/jobs$/)
   const job = page.locator('main li').first()
   const bar = job.getByRole('progressbar')
@@ -39,8 +39,17 @@ test('a started job is disabled until accepted, then followed and cancelled on t
   await expect.poll(async () => Number(await bar.getAttribute('aria-valuenow')), { timeout: 10_000 }).toBeGreaterThan(0)
 
   await job.getByRole('button', { name: 'Cancel' }).click()
-  await expect(page.getByText('Cancel request accepted')).toBeVisible()
+  await expect(page.getByText('Cancel request received')).toBeVisible()
   await expect(job.getByText('Cancelled')).toBeVisible()
+
+  // The filter buttons: a cancelled request is finished, not active.
+  const show = page.getByRole('group', { name: 'Show' })
+  await show.getByRole('button', { name: /^Active/ }).click()
+  await expect(page).toHaveURL(/\/jobs\?show=active$/)
+  await expect(job).toBeHidden()
+  await show.getByRole('button', { name: /^Finished/ }).click()
+  await expect(job).toBeVisible()
+  await show.getByRole('button', { name: /^All/ }).click()
 
   // Finished jobs stay listed, also after a reload, and after the backend has forgotten them
   // (it drops finished jobs after some minutes): the last status is kept in the browser.

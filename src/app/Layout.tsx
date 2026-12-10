@@ -3,7 +3,7 @@ import { cn } from '@/lib/utils'
 
 const NAV = [
   { to: '/', label: 'Catalog', end: true },
-  { to: '/jobs', label: 'Jobs', end: false },
+  { to: '/jobs', label: 'Renders', end: false },
 ]
 
 export function Layout() {
