@@ -1,6 +1,8 @@
 import { expect, test } from '@playwright/test'
 
 test('the product turns 360° from its frames, by keyboard too', async ({ page }) => {
+  // A returning visitor: no intro swing, so the angles below are exact.
+  await page.addInitScript(() => localStorage.setItem('viewer:rotate-learned', 'true'))
   await page.goto('/products/ast_00042')
   const viewer = page.getByRole('slider', { name: /Rotate/ })
   await expect(viewer).toHaveAttribute('data-drawn-src', /\/img\/frames\/ast_00042\/0\.png$/)
@@ -11,6 +13,26 @@ test('the product turns 360° from its frames, by keyboard too', async ({ page }
   await expect(viewer).toHaveAttribute('aria-valuenow', '10')
   await page.keyboard.press('End')
   await expect(viewer).toHaveAttribute('aria-valuenow', '350')
+})
+
+test('a first-time visitor sees the product swing once and a rotate hint until they turn it', async ({ page }) => {
+  await page.goto('/products/ast_00042')
+  const viewer = page.getByRole('slider', { name: /Rotate/ })
+  const hint = page.getByText(/^(Drag|Swipe) to rotate 360°$/)
+  await expect(hint).toHaveCSS('opacity', '1', { timeout: 15_000 })
+  // The swing leaves the first frame and comes back to it.
+  await expect(viewer).not.toHaveAttribute('data-drawn-src', /\/0\.png$/)
+  await expect(viewer).toHaveAttribute('data-drawn-src', /\/0\.png$/)
+
+  await viewer.focus()
+  await page.keyboard.press('ArrowRight')
+  await expect(hint).toHaveCSS('opacity', '0')
+
+  // Once they have turned a product, the hint does not come back.
+  await page.reload()
+  await expect(viewer).toHaveAttribute('aria-valuemax', '350')
+  await page.waitForTimeout(1500)
+  await expect(hint).toHaveCSS('opacity', '0')
 })
 
 test('a started job is disabled until accepted, then followed and cancelled on the Jobs page', async ({ page }) => {
